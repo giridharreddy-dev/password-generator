@@ -1,21 +1,38 @@
 # Password Generator
 
-A browser-only HTML/CSS/JavaScript tool using `crypto.getRandomValues()` with rejection sampling for character selection. Choose length and character sets, exclude look-alike characters, copy the result, or generate and download a batch.
+A browser-only HTML/CSS/JavaScript tool using `crypto.getRandomValues()` with rejection sampling for unbiased character selection. Choose length and character sets, exclude look-alike characters, optionally auto-clear copied passwords from the clipboard, or generate and download a batch.
 
 Live app: https://giridharreddy-dev.github.io/password-generator/
 
-The current password and batch stay in tab memory. They are not sent to a server or saved in localStorage. Downloaded password files are sensitive. The length/category indicator is approximate and is not an audited strength score.
+## Security & Privacy Model
 
-Each selected character set is represented at least once. Generation is bounded to 8–128 characters. Browser Web Crypto is required; there is no Math.random fallback.
+- **Local-only generation**: Passwords and batches stay in tab memory and are never sent to a server or persisted in `localStorage`.
+- **Web Crypto CSPRNG**: Uses `crypto.getRandomValues()` with `Uint32Array` rejection sampling and Fisher–Yates shuffling; there is no `Math.random()` fallback.
+- **Strict browser policies**: `index.html` ships with a `<meta http-equiv="Content-Security-Policy">` (`default-src 'none'`, `script-src 'self'`, `style-src 'self'`, `connect-src 'none'`) and `no-referrer` policy.
+- **Optional clipboard auto-clear**: Enable **Clear clipboard after 30s** to schedule automatic clipboard clearing when the tab stays open or regains focus.
+- **Sensitive exports**: Downloaded `.txt` batch files contain plaintext passwords—store or delete them carefully.
+- **Approximate indicator**: The length/category and pool-entropy indicator is an estimate, not an audited strength score.
 
-## Run locally
+Each selected character set is represented at least once, and generation is bounded to 8–128 characters.
 
-Serve this folder through a local HTTP server, for example `python -m http.server 5186 --bind 127.0.0.1`, then open its printed address. Opening the file directly may block JavaScript modules.
+## Run Locally
+
+Serve this folder through a local HTTP server (opening `index.html` via `file://` may block ES modules):
+
+```powershell
+python -m http.server 5186 --bind 127.0.0.1
+```
+
+Then open `http://127.0.0.1:5186/`.
 
 ## Checks
 
+Requires Node.js 20+ (CI runs on Node.js 24):
+
 ```powershell
-node --test tests/password.test.mjs
+npm run check
+npm test
+npm run test:coverage
 ```
 
-The existing GitHub Pages configuration publishes the main branch automatically. This update repairs the previous mismatch between the advanced HTML interface and a script targeting different element IDs. The interface now presents the implemented features.
+GitHub Pages publishes from the `main` branch, and `.github/workflows/checks.yml` runs syntax checks and unit tests with coverage on pushes and pull requests.

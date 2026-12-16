@@ -1,0 +1,15 @@
+{
+  "name": "password-generator",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Browser-only password generator using Web Crypto with rejection sampling.",
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "test": "node --test tests/*.test.mjs",
+    "test:coverage": "node --test --experimental-test-coverage tests/*.test.mjs",
+    "check": "node --check password-core.mjs && node --check script.js && node --check tests/password.test.mjs"
+  }
+}
